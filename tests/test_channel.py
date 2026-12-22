@@ -52,3 +52,14 @@ def test_optimum_exists_and_is_near_bejan():
     q = ch.heat_sink(s, L, dp, W, n=30, steps=400)
     assert q[1] > q[0] and q[1] > q[2]                               # interior maximum
     assert ch.bejan_optimum(L, dp) == pytest.approx(1.7e-3, rel=0.15)
+
+
+@pytest.mark.parametrize("length,dp", [(0.05, 1000.0), (0.01, 50.0), (0.5, 1.0)])
+def test_optimum_outside_the_default_sweep_is_still_found(length, dp):
+    """These cases have their optimum below 0.6 mm or above 6 mm. The parabola used to be
+    fitted at the end of the sweep and returned, e.g., a gap of -5.7 mm."""
+    import design
+    s, q, s_opt, q_opt = design.optimise(length, 0.05, dp, points=15, n=30, steps=300)
+    assert s[0] < s_opt < s[-1]
+    assert 1.0 < s_opt / ch.bejan_optimum(length, dp) < 1.5
+    assert q_opt >= q.max()

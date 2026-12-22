@@ -43,7 +43,7 @@ For 20 mm tall fins, multiply by 0.02 m: about **110 W at 20 Pa** — the upper 
 pip install -r requirements.txt
 python design.py                                          # the table above, ~2 min
 python design.py --length 80 --width 60 --dp 15 --t-wall 350
-pytest                                                    # validation tests, ~2 s
+pytest                                                    # 9 validation tests, ~15 s
 ```
 
 ```python

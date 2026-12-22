@@ -15,7 +15,7 @@ marched in x with an implicit finite-volume scheme across the half-channel:
 
 At every station the pressure gradient dp/dx is solved together with u so
 that the mass flow is conserved exactly; v then follows from continuity.
-Streamwise diffusion is neglected, which is accurate for Re * S / L >> 1/Re
+Streamwise diffusion is neglected, which is accurate when Re * L / S >> 1
 (slender channels at moderate Re — exactly the heat-sink case).
 
 Validation targets (see tests/):
@@ -187,7 +187,7 @@ def solve_for_dp(s: float, length: float, dp: float, **kw) -> ChannelResult:
         b_ = c
         rb = solve_channel(s, length, np.exp(b_), **kw)
         fb = np.log(rb.dp / dp)
-    return rb
+    raise RuntimeError(f"no inlet velocity found for dp = {dp:g} Pa in a {s * 1e3:g} mm gap")
 
 
 def heat_sink(spacings: np.ndarray, length: float, dp: float, width: float,

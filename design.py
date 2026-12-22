@@ -25,10 +25,21 @@ import channel as ch
 
 def optimise(length: float, width: float, dp: float, s_min: float = 0.6e-3,
              s_max: float = 6e-3, points: int = 27, **kw):
-    """Sweep the gap and return (spacings, heat [W per m of fin height], s_opt, q_opt)."""
+    """Sweep the gap and return (spacings, heat [W per m of fin height], s_opt, q_opt).
+
+    If the best gap sits at an end of the sweep, the optimum is outside it: the sweep
+    is then repeated around the Bejan & Sciubba estimate, from half to three times
+    that gap. A fit through the end points would extrapolate to nonsense.
+    """
     s = np.linspace(s_min, s_max, points)
     q = ch.heat_sink(s, length, dp, width, **kw)
-    i = int(np.clip(q.argmax(), 1, len(q) - 2))
+    if q.argmax() in (0, len(q) - 1):
+        sb = ch.bejan_optimum(length, dp)
+        s = np.linspace(0.5 * sb, 3.0 * sb, points)
+        q = ch.heat_sink(s, length, dp, width, **kw)
+        if q.argmax() in (0, len(q) - 1):
+            raise ValueError(f"no optimum between {s[0] * 1e3:.3g} and {s[-1] * 1e3:.3g} mm")
+    i = int(q.argmax())
     a, b, c = q[i - 1], q[i], q[i + 1]
     shift = 0.5 * (a - c) / (a - 2 * b + c)       # parabolic peak refinement
     s_opt = s[i] + shift * (s[1] - s[0])
