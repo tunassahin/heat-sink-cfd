@@ -39,10 +39,16 @@ def optimise(length: float, width: float, dp: float, s_min: float = 0.6e-3,
         q = ch.heat_sink(s, length, dp, width, **kw)
         if q.argmax() in (0, len(q) - 1):
             raise ValueError(f"no optimum between {s[0] * 1e3:.3g} and {s[-1] * 1e3:.3g} mm")
+    # Sweep once more between the neighbours of the best point. One parabola through the
+    # coarse points misses the peak by up to 2 %, because the curve falls faster on the
+    # narrow side than on the wide one.
     i = int(q.argmax())
-    a, b, c = q[i - 1], q[i], q[i + 1]
+    fine = np.linspace(s[i - 1], s[i + 1], 9)
+    qf = ch.heat_sink(fine, length, dp, width, **kw)
+    j = min(max(int(qf.argmax()), 1), len(fine) - 2)
+    a, b, c = qf[j - 1], qf[j], qf[j + 1]
     shift = 0.5 * (a - c) / (a - 2 * b + c)       # parabolic peak refinement
-    s_opt = s[i] + shift * (s[1] - s[0])
+    s_opt = fine[j] + shift * (fine[1] - fine[0])
     q_opt = b - 0.25 * (a - c) * shift
     return s, q, float(s_opt), float(q_opt)
 

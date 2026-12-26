@@ -63,3 +63,15 @@ def test_optimum_outside_the_default_sweep_is_still_found(length, dp):
     assert s[0] < s_opt < s[-1]
     assert 1.0 < s_opt / ch.bejan_optimum(length, dp) < 1.5
     assert q_opt >= q.max()
+
+
+def test_optimum_does_not_depend_on_the_sweep():
+    """Until 26 December 2026 the parabola went through the coarse sweep only, and 27 points
+    from 0.6 to 6 mm gave 1.47 mm where the peak is at 1.44 mm."""
+    import design
+    s = np.linspace(1.3e-3, 1.6e-3, 13)
+    q = ch.heat_sink(s, 0.05, 20.0, 0.05, n=30, steps=300)
+    peak = np.polynomial.Polynomial.fit(s, q, 4)
+    x = np.linspace(s[0], s[-1], 3001)
+    best = x[peak(x).argmax()]
+    assert design.optimise(0.05, 0.05, 20.0, n=30, steps=300)[2] == pytest.approx(best, rel=0.004)

@@ -12,13 +12,15 @@ How far apart should heat-sink fins be? Given the fan pressure and the size of t
 
 | Fan Δp | Optimum gap (CFD) | Bejan estimate | Fins across 50 mm | Heat, per m of fin height | Heat lost if you use the estimate |
 |---|---|---|---|---|---|
-| 5 Pa | **2.06 mm** | 1.83 mm | 24 | 2.77 kW/m | 2.6 % |
-| 10 Pa | **1.73 mm** | 1.54 mm | 29 | 3.92 kW/m | 2.8 % |
-| 20 Pa | **1.47 mm** | 1.30 mm | 34 | 5.54 kW/m | 2.7 % |
+| 5 Pa | **2.04 mm** | 1.83 mm | 24 | 2.77 kW/m | 2.6 % |
+| 10 Pa | **1.72 mm** | 1.54 mm | 29 | 3.91 kW/m | 2.6 % |
+| 20 Pa | **1.44 mm** | 1.30 mm | 35 | 5.53 kW/m | 2.6 % |
 
 For 20 mm tall fins, multiply by 0.02 m: about 110 W at 20 Pa. That is the upper bound, for perfectly conducting fins.
 
-In narrow gaps the fan can't push much air through. In wide gaps most of the air goes through the middle and never touches a fin. The CFD optimum is about 12 % wider than the classic scaling estimate, but the curve is flat near the peak, so the estimate costs under 3 % of the heat and is a good place to start.
+In narrow gaps the fan can't push much air through. In wide gaps most of the air goes through the middle and never touches a fin. The CFD optimum is 11 % wider than the classic scaling estimate, but the curve is flat near the peak, so the estimate costs under 3 % of the heat and is a good place to start.
+
+Until 26 December 2026 this table said 2.06, 1.73 and 1.47 mm. The peak was read off one parabola through a coarse sweep, which put it up to 2 % too wide. The program now sweeps again around the best point.
 
 ## Validation
 
@@ -41,9 +43,9 @@ In narrow gaps the fan can't push much air through. In wide gaps most of the air
 
 ```bash
 pip install -r requirements.txt
-python design.py                                          # the table above, ~2 min
+python design.py                                          # the table above, ~3 min
 python design.py --length 80 --width 60 --dp 15 --t-wall 350
-pytest                                                    # 9 validation tests, ~15 s
+pytest                                                    # 10 tests, ~45 s
 ```
 
 ```python
